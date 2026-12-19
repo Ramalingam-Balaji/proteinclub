@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#006B63" />
+
+    <meta
+      name="description"
+      content="EatProtein - Healthy Food, Fit Life, Better You"
+    />
+
+    <!--
+      Laptop/desktop scaling: every screen from 1024px to 1920px wide shows the
+      site exactly as it looks at 1440px, scaled up or down to fit.
+      Runs before the page renders so there is no jump. --app-zoom is used in
+      index.css to keep full-screen heights (100vh) correct while zoomed.
+    -->
+    <script>
+      (function () {
+        var DESIGN_WIDTH = 1440;
+        var MIN_WIDTH = 1024;
+        var MAX_WIDTH = 1920;
+        var root = document.documentElement;
+        function applyZoom() {
+          var width = window.innerWidth;
+          var zoom = width >= MIN_WIDTH ? Math.min(width, MAX_WIDTH) / DESIGN_WIDTH : 1;
+          root.style.zoom = zoom === 1 ? "" : String(zoom);
+          root.style.setProperty("--app-zoom", String(zoom));
+        }
+        applyZoom();
+        window.addEventListener("resize", applyZoom);
+      })();
+    </script>
+
+    <title>EatProtein | Healthy Food • Fit Life • Better You</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Custom Favicon -->
+    <!-- Small versions of favicon1.png (the original is 605 KB) -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon1-32.png" />
+    <link rel="icon" type="image/png" sizes="180x180" href="/favicon1-180.png" />
+    <link rel="shortcut icon" href="/favicon1-32.png" />
+    <link rel="apple-touch-icon" href="/favicon1-180.png" />
+
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
