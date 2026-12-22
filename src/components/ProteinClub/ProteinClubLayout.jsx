@@ -8,6 +8,7 @@ import {
   Gift,
   CalendarDays,
   BookOpen,
+  Package,
   Shield,
   Target,
   Smartphone,
@@ -26,6 +27,7 @@ const sidebarLinks = [
   { label: "Rewards", to: "/protein-club/rewards", icon: Gift, match: ["/protein-club/rewards"] },
   { label: "Events & Webinars", to: "/protein-club/events", icon: CalendarDays, match: ["/protein-club/events"] },
   { label: "Resources", to: "/protein-club/resources", icon: BookOpen, match: ["/protein-club/resources"] },
+  { label: "Order History", to: "/protein-club/orders", icon: Package, match: ["/protein-club/orders"] },
 ];
 
 export default function ProteinClubLayout({
@@ -80,25 +82,6 @@ export default function ProteinClubLayout({
                   </Link>
                 );
               })}
-
-              <Link
-                to="/protein-club/goal"
-                className={`mt-1 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors ${
-                  location.pathname === "/protein-club/goal"
-                    ? "bg-gradient-to-r from-protein-green to-protein-hover text-white shadow-sm"
-                    : "text-protein-text/80 hover:bg-protein-soft hover:text-protein-dark"
-                }`}
-              >
-                <Target
-                  size={18}
-                  className={`shrink-0 ${
-                    location.pathname === "/protein-club/goal"
-                      ? "text-white"
-                      : "text-protein-orange"
-                  }`}
-                />
-                <span>My Protein Goal</span>
-              </Link>
 
               {isAdmin && (
                 <Link

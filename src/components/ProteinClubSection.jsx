@@ -1,8 +1,10 @@
 import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useProteinClubAuth } from "../context/ProteinClubAuthContext";
 import { clubImages, clubFeatures, clubStats } from "../pages/ProteinClub/data/homeSections";
 
 function ProteinClub() {
+  const { user } = useProteinClubAuth();
   return (
     <section className="w-full px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1440px] overflow-hidden rounded-[28px] border border-theme-border bg-theme-surface shadow-card">
@@ -56,10 +58,10 @@ function ProteinClub() {
             </div>
 
             <Link
-              to="/protein-club/register"
+              to={user ? "/protein-club/my-club" : "/protein-club/register"}
               className="mt-6 inline-flex w-full items-center justify-center gap-3 self-start rounded-full bg-theme-accent px-6 py-3 text-base font-bold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-theme-accent-hover hover:shadow-lg sm:w-auto"
             >
-              Join Free
+              {user ? "Open My Protein Club" : "Join Free"}
               <ArrowRight className="h-5 w-5" />
             </Link>
           </div>

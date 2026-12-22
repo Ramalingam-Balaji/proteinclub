@@ -19,6 +19,8 @@ import avatarMeera from "../../../assets/protein-club/avatar-meera.webp";
 export const PLAY_STORE_URL =
   "https://play.google.com/store/apps/details?id=com.mannschaft.eatprotien";
 
+export const APP_STORE_URL = "https://apps.apple.com/in/app/eat-protein/id6636532383";
+
 export const clubImages = {
   hero: proteinClubHero,
   rohit: avatarRohit,

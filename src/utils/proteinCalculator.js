@@ -52,6 +52,26 @@ export function adultBmiClass(bmi) {
   return "Obesity range";
 }
 
+// Colours for the BMI status, shared by the Home and Protein Club
+// calculators: blue underweight, green normal, amber overweight, red obesity.
+// `text` colours the BMI number; `badge` is for a status pill on a light
+// card; `onDark` is for a status pill on a dark green card.
+const BMI_TONES = {
+  underweight: { text: "text-sky-600", badge: "bg-sky-100 text-sky-700 ring-1 ring-sky-200", onDark: "bg-sky-100 text-sky-800" },
+  normal: { text: "text-green-600", badge: "bg-green-100 text-green-700 ring-1 ring-green-200", onDark: "bg-green-100 text-green-800" },
+  overweight: { text: "text-amber-600", badge: "bg-amber-100 text-amber-800 ring-1 ring-amber-200", onDark: "bg-amber-100 text-amber-900" },
+  obesity: { text: "text-red-600", badge: "bg-red-100 text-red-700 ring-1 ring-red-200", onDark: "bg-red-100 text-red-800" },
+};
+const NEUTRAL_TONE = { text: "text-theme-primary", badge: "bg-theme-sparkle-soft text-theme-primary", onDark: "bg-white/15 text-white" };
+
+export function bmiTone(bmiClass = "") {
+  if (bmiClass.startsWith("Underweight")) return BMI_TONES.underweight;
+  if (bmiClass.startsWith("Normal")) return BMI_TONES.normal;
+  if (bmiClass.startsWith("Overweight")) return BMI_TONES.overweight;
+  if (bmiClass.startsWith("Obes")) return BMI_TONES.obesity;
+  return NEUTRAL_TONE;
+}
+
 // Adult rule: weight adjusted to a healthy BMI, then x 0.83 (x 1.0 at 60+).
 function adultProtein(weightKg, bmi, age) {
   let weightUsed = weightKg;

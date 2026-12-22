@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, ArrowLeft, CheckCircle2, Download } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useProteinClubAuth } from "../context/ProteinClubAuthContext";
 import {
   testimonials,
   joinAvatars,
@@ -115,6 +116,7 @@ export function CommunitySuccessStories() {
 }
 
 export function JoinProteinClubBanner() {
+  const { user } = useProteinClubAuth();
   return (
     <section id="protein-club-join" className="scroll-mt-24 px-4 py-4 sm:px-6 lg:px-8">
       <div className="bg-club-pattern relative mx-auto max-w-[1440px] overflow-hidden rounded-3xl text-white shadow-md">
@@ -148,10 +150,10 @@ export function JoinProteinClubBanner() {
 
             <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row md:justify-start">
               <Link
-                to="/protein-club/register"
+                to={user ? "/protein-club/my-club" : "/protein-club/register"}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-theme-accent px-6 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-theme-accent-hover hover:shadow-lg"
               >
-                Join Free <ArrowRight size={16} />
+                {user ? "Open My Protein Club" : "Join Free"} <ArrowRight size={16} />
               </Link>
 
               <a

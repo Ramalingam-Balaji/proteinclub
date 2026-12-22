@@ -10,6 +10,7 @@ import {
   Flame,
   Gift,
   Heart,
+  LogOut,
   MessageSquare,
   Plus,
   Smartphone,
@@ -47,7 +48,18 @@ const mealPresets = [
 
 export default function MyProteinClub() {
   const navigate = useNavigate();
-  const { user, profile, authLoading, refreshProfile, showToast } = useProteinClubAuth();
+  const { user, profile, authLoading, refreshProfile, showToast, logout } = useProteinClubAuth();
+  const [loggingOut, setLoggingOut] = useState(false);
+
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      navigate("/protein-club");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
   const [communities, setCommunities] = useState([]);
   const [joinedIds, setJoinedIds] = useState([]);
@@ -265,6 +277,17 @@ export default function MyProteinClub() {
                 <Target size={14} />
                 Edit Goal
               </Link>
+              {user && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  disabled={loggingOut}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-4 py-2 text-xs font-bold text-red-600 transition hover:bg-red-100 disabled:opacity-60"
+                >
+                  <LogOut size={14} />
+                  {loggingOut ? "Logging out..." : "Logout"}
+                </button>
+              )}
             </div>
           </div>
 

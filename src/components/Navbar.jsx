@@ -401,6 +401,7 @@ import myLogo from "../assets/navbar.webp";
 import { navItems, appPromoItem } from "../data/navItems";
 import { ACTIVE_THEME } from "../theme/theme";
 import { scrollToSection as scrollToHomeSection } from "../utils/scrollToSection";
+import FloatingProfileButton from "./ProteinClub/FloatingProfileButton";
 
 export default function Navbar() {
   const navigate = useNavigate();
@@ -585,6 +586,9 @@ const handleSectionClick = useCallback(
           </div>
         </div>
       )}
+
+      {/* Signed-in member shortcut to the dashboard */}
+      <FloatingProfileButton />
     </header>
   );
 }

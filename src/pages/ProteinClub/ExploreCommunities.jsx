@@ -411,7 +411,7 @@ export default function ExploreCommunities() {
                     className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-extrabold transition ${
                       isJoined
                         ? "border border-protein-green bg-protein-soft text-protein-green hover:bg-theme-surface-alt"
-                        : "bg-protein-green text-white hover:bg-protein-hover"
+                        : "bg-theme-accent text-white shadow-sm hover:bg-theme-accent-hover"
                     }`}
                   >
                     {isJoined ? (

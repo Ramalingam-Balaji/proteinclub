@@ -57,6 +57,9 @@ export default function ProteinClubAuth() {
   const [errorMsg, setErrorMsg] = useState("");
   const [phoneSetupNeeded, setPhoneSetupNeeded] = useState(false);
 
+  // A saved profile means the member came here from "Edit Profile".
+  const isEditingProfile = Boolean(profile);
+
   const [formEdits, setFormEdits] = useState({});
   const setForm = (updater) => {
     setFormEdits((prev) => {
@@ -168,7 +171,11 @@ export default function ProteinClubAuth() {
     }
     setAuthBusy(true);
     try {
-      await confirmationResult.confirm(otpInput.trim());
+      const account = await confirmationResult.confirm(otpInput.trim());
+      if (account?.profile && location.state?.from?.pathname) {
+        navigate(location.state.from.pathname, { replace: true });
+        return;
+      }
       setForm((prev) => ({ ...prev, mobile: `+91${phoneInput.trim()}` }));
       showToast("Mobile number verified! Now complete your profile.");
     } catch (err) {
@@ -204,8 +211,15 @@ export default function ProteinClubAuth() {
         goal: profile?.goal || "Build Muscle",
         dailyProteinTarget: profile?.dailyProteinTarget || 90,
       });
-      showToast("Profile saved! Now choose your protein goal.");
-      navigate("/protein-club/goal");
+      if (isEditingProfile) {
+        // Edit flow: confirm the goal, then the goal page returns to the dashboard.
+        showToast("Profile updated! Confirm your protein goal.");
+        navigate("/protein-club/goal", { state: { returnTo: "/protein-club/my-club" } });
+      } else {
+        showToast("Profile saved! Now choose your protein goal.");
+        // Came from a page that needs an account (e.g. kit checkout): go back there after the goal.
+        navigate("/protein-club/goal", location.state?.from?.pathname ? { state: { returnTo: location.state.from.pathname } } : undefined);
+      }
     } catch (err) {
       setErrorMsg(err?.message || "Could not save profile.");
     } finally {
@@ -440,7 +454,7 @@ export default function ProteinClubAuth() {
             ) : (
               <div>
                 <h1 className="text-2xl font-extrabold text-protein-dark sm:text-3xl">
-                  Complete Your Profile
+                  {isEditingProfile ? "Edit Your Profile" : "Complete Your Profile"}
                 </h1>
                 <p className="mt-1 text-sm text-gray-600">
                   Tell us a bit about yourself to personalize your Protein Club experience.
@@ -650,7 +664,11 @@ export default function ProteinClubAuth() {
                       disabled={saveBusy}
                       className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-protein-green px-8 py-3.5 text-sm font-extrabold text-white shadow-md transition hover:bg-protein-hover disabled:opacity-60 sm:w-auto"
                     >
-                      {saveBusy ? "Saving Profile..." : "Continue to Protein Goal"}
+                      {saveBusy
+                        ? "Saving..."
+                        : isEditingProfile
+                          ? "Save Changes"
+                          : "Continue to Protein Goal"}
                       <ArrowRight size={17} />
                     </button>
                   </div>

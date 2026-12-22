@@ -34,6 +34,8 @@ const emptyState = () => ({
   eventCounts: {}, // eventId -> rsvpCount
   suggestions: [],
   leaderApplications: [],
+  addresses: {}, // uid -> [saved delivery address]
+  kitOrders: [], // family kit orders (website checkout)
 });
 
 let cache = null;

@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   BookOpen,
-  Calculator,
   CalendarDays,
   CheckCircle2,
   Clock,
@@ -139,13 +138,6 @@ export default function EventsResources({ mode = "events" }) {
               </p>
             </div>
 
-            <Link
-              to="/protein-calculator"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-protein-green px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-protein-hover"
-            >
-              <Calculator size={15} />
-              Protein Calculator
-            </Link>
           </div>
 
           <div className="mt-5 flex flex-wrap gap-2">

@@ -1,40 +1,45 @@
 import { Routes, Route, Navigate, Link, useLocation } from "react-router-dom";
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import Home from "./pages/Home";
 import WebsiteLoader from "./components/WebsiteLoader";
+import lazyWithRetry from "./utils/lazyWithRetry";
 
 // Other pages are downloaded only when they are opened, so the first load of
 // the site stays small (the registration form also pulls in the map libraries).
-const Franchise = lazy(() => import("./pages/Franchise"));
-const FoodStores = lazy(() => import("./pages/FoodStores"));
-const CategoryStores = lazy(() => import("./pages/CategoryStores"));
-const Contact = lazy(() => import("./pages/Contact"));
-const Store = lazy(() => import("./pages/Store"));
-const StoreRegistrationForm = lazy(() => import("./pages/StoreRegistrationForm"));
-const StoreDetails = lazy(() => import("./pages/StoreDetails"));
-const Terms = lazy(() => import("./pages/Terms"));
-const Privacy = lazy(() => import("./pages/Privacy"));
-const FoodSafety = lazy(() => import("./pages/FoodSafety"));
-const SellerTerms = lazy(() => import("./pages/SellerTerms"));
-const Shipping = lazy(() => import("./pages/Shipping"));
-const Refund = lazy(() => import("./pages/Refund"));
-const Grievance = lazy(() => import("./pages/Grievance"));
-const SellerPrivacy = lazy(() => import("./pages/SellerPrivacy"));
-const SellerMarketingConsent = lazy(() => import("./pages/SellerMarketingConsent"));
+const Franchise = lazyWithRetry(() => import("./pages/Franchise"));
+const FoodStores = lazyWithRetry(() => import("./pages/FoodStores"));
+const CategoryStores = lazyWithRetry(() => import("./pages/CategoryStores"));
+const Contact = lazyWithRetry(() => import("./pages/Contact"));
+const Store = lazyWithRetry(() => import("./pages/Store"));
+const StoreRegistrationForm = lazyWithRetry(() => import("./pages/StoreRegistrationForm"));
+const StoreDetails = lazyWithRetry(() => import("./pages/StoreDetails"));
+const Terms = lazyWithRetry(() => import("./pages/Terms"));
+const Privacy = lazyWithRetry(() => import("./pages/Privacy"));
+const FoodSafety = lazyWithRetry(() => import("./pages/FoodSafety"));
+const SellerTerms = lazyWithRetry(() => import("./pages/SellerTerms"));
+const Shipping = lazyWithRetry(() => import("./pages/Shipping"));
+const Refund = lazyWithRetry(() => import("./pages/Refund"));
+const Grievance = lazyWithRetry(() => import("./pages/Grievance"));
+const SellerPrivacy = lazyWithRetry(() => import("./pages/SellerPrivacy"));
+const SellerMarketingConsent = lazyWithRetry(() => import("./pages/SellerMarketingConsent"));
 
 // Protein Club module (main page + sub pages in pages/ProteinClub/)
-const ProteinClub = lazy(() => import("./pages/ProteinClub.jsx"));
-const ProteinClubAuth = lazy(() => import("./pages/ProteinClub/ProteinClubAuth"));
-const ProteinGoal = lazy(() => import("./pages/ProteinClub/ProteinGoal"));
-const ExploreCommunities = lazy(() => import("./pages/ProteinClub/ExploreCommunities"));
-const CommunityDetails = lazy(() => import("./pages/ProteinClub/CommunityDetails"));
-const ProteinChallenge = lazy(() => import("./pages/ProteinClub/ProteinChallenge"));
-const LeaderboardRewards = lazy(() => import("./pages/ProteinClub/LeaderboardRewards"));
-const EventsResources = lazy(() => import("./pages/ProteinClub/EventsResources"));
-const MyProteinClub = lazy(() => import("./pages/ProteinClub/MyProteinClub"));
-const ProteinClubDashboard = lazy(() => import("./pages/ProteinClub/ProteinClubDashboard"));
-const SuggestCommunity = lazy(() => import("./pages/ProteinClub/SuggestCommunity"));
-const ProteinLeaderApplication = lazy(() => import("./pages/ProteinClub/ProteinLeaderApplication"));
+const ProteinClub = lazyWithRetry(() => import("./pages/ProteinClub.jsx"));
+const ProteinClubAuth = lazyWithRetry(() => import("./pages/ProteinClub/ProteinClubAuth"));
+const ProteinGoal = lazyWithRetry(() => import("./pages/ProteinClub/ProteinGoal"));
+const ExploreCommunities = lazyWithRetry(() => import("./pages/ProteinClub/ExploreCommunities"));
+const CommunityDetails = lazyWithRetry(() => import("./pages/ProteinClub/CommunityDetails"));
+const ProteinChallenge = lazyWithRetry(() => import("./pages/ProteinClub/ProteinChallenge"));
+const LeaderboardRewards = lazyWithRetry(() => import("./pages/ProteinClub/LeaderboardRewards"));
+const EventsResources = lazyWithRetry(() => import("./pages/ProteinClub/EventsResources"));
+const MyProteinClub = lazyWithRetry(() => import("./pages/ProteinClub/MyProteinClub"));
+const ProteinClubDashboard = lazyWithRetry(() => import("./pages/ProteinClub/ProteinClubDashboard"));
+const SuggestCommunity = lazyWithRetry(() => import("./pages/ProteinClub/SuggestCommunity"));
+const ProteinLeaderApplication = lazyWithRetry(() => import("./pages/ProteinClub/ProteinLeaderApplication"));
+const FamilyHealthGame = lazyWithRetry(() => import("./pages/ProteinClub/FamilyHealthGame"));
+const KitCheckout = lazyWithRetry(() => import("./pages/ProteinClub/KitCheckout"));
+const KitOrderList = lazyWithRetry(() => import("./pages/ProteinClub/KitOrders").then((m) => ({ default: m.KitOrderList })));
+const KitOrderDetail = lazyWithRetry(() => import("./pages/ProteinClub/KitOrders").then((m) => ({ default: m.KitOrderDetail })));
 
 function PageFallback() {
   return (
@@ -175,6 +180,10 @@ import { ProteinClubAuthProvider } from "./context/ProteinClubAuthContext";
           />
           <Route path="/protein-club/suggest-community" element={<SuggestCommunity />} />
           <Route path="/protein-club/leader-application" element={<ProteinLeaderApplication />} />
+          <Route path="/protein-club/family-game" element={<FamilyHealthGame />} />
+          <Route path="/protein-club/checkout/family-kit" element={<KitCheckout />} />
+          <Route path="/protein-club/orders" element={<KitOrderList />} />
+          <Route path="/protein-club/orders/:orderId" element={<KitOrderDetail />} />
           {/* Club pages link here; the calculator lives on the Home page */}
           <Route
             path="/protein-calculator"

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle2,
@@ -66,6 +66,9 @@ const goalOptions = [
 
 export default function ProteinGoal() {
   const navigate = useNavigate();
+  const location = useLocation();
+  // Set when coming from "Edit Profile": go back to the dashboard after saving.
+  const returnTo = location.state?.returnTo;
   const [searchParams] = useSearchParams();
   const { user, profile, privateInfo, saveGoalAndTarget, showToast } =
     useProteinClubAuth();
@@ -116,7 +119,8 @@ export default function ProteinGoal() {
           `Goal "${selectedGoal}" & ${calculation.dailyGrams}g/day target saved!`
         );
         navigate(
-          `/protein-club/communities?goal=${encodeURIComponent(selectedGoal)}`
+          returnTo ||
+            `/protein-club/communities?goal=${encodeURIComponent(selectedGoal)}`
         );
       } else {
         sessionStorage.setItem(
@@ -231,7 +235,11 @@ export default function ProteinGoal() {
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-full bg-protein-green px-9 py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-protein-hover disabled:opacity-60"
           >
-            {saving ? "Saving Your Goal..." : "Continue to Protein Club"}
+            {saving
+              ? "Saving Your Goal..."
+              : returnTo
+                ? "Save & Go to Dashboard"
+                : "Continue to Protein Club"}
             <ArrowRight size={18} />
           </button>
         </div>

@@ -797,6 +797,7 @@ import {
   ADULT_PROTEIN_FACTOR,
   LACTATION_STAGES,
   TRIMESTERS,
+  bmiTone,
   calculateProtein,
 } from "../utils/proteinCalculator";
 
@@ -930,11 +931,11 @@ function OptionGroup({ title, helper, options, value, onChange, columns = 3 }) {
 
 export default function BMISection({ showToast }) {
   const [profile, setProfile] = useState("Adult");
-  const [age, setAge] = useState(AGE_RANGES.Adult.defaultAge);
+  const [age, setAge] = useState("");
   const [heightUnit, setHeightUnit] = useState("cm");
-  const [height, setHeight] = useState(170);
+  const [height, setHeight] = useState("");
   const [weightUnit, setWeightUnit] = useState("kg");
-  const [weight, setWeight] = useState(70);
+  const [weight, setWeight] = useState("");
   const [gender, setGender] = useState(null);
   const [trimester, setTrimester] = useState(null);
   const [lactation, setLactation] = useState(null);
@@ -955,7 +956,7 @@ export default function BMISection({ showToast }) {
   const handleProfileChange = (nextProfile) => {
     if (nextProfile === profile) return;
     setProfile(nextProfile);
-    setAge(getAgeRange(nextProfile).defaultAge);
+    setAge("");
     invalidateResult();
   };
 
@@ -1295,13 +1296,16 @@ export default function BMISection({ showToast }) {
                       invalidateResult();
                     }}
                     onBlur={() => {
-                      if (age === "" || !Number.isFinite(ageNumber)) {
+                      // An empty box keeps its "0" placeholder.
+                      if (age === "") return;
+                      if (!Number.isFinite(ageNumber)) {
                         setAge(ageMin);
                       } else {
                         setAge(Math.min(ageMax, Math.max(ageMin, ageNumber)));
                       }
                     }}
-                    className="w-16 appearance-none border-0 bg-transparent p-0 text-center text-sm font-semibold text-theme-ink outline-none focus:ring-0"
+                    placeholder="0"
+                    className="w-16 appearance-none border-0 bg-transparent p-0 text-center text-sm font-semibold text-theme-ink outline-none placeholder:text-theme-ink-muted/50 focus:ring-0"
                     aria-label="Enter age in years"
                   />
                 </div>
@@ -1338,7 +1342,8 @@ export default function BMISection({ showToast }) {
                     invalidateResult();
                   }}
                   aria-label={`Height in ${heightUnit}`}
-                  className="mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none focus:ring-2 focus:ring-theme-primary"
+                  placeholder="0"
+                  className="mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none placeholder:text-theme-ink-muted/50 focus:ring-2 focus:ring-theme-primary"
                 />
 
                 <div className="mt-2 flex items-center rounded-xl bg-theme-surface/70 p-0.5">
@@ -1378,7 +1383,8 @@ export default function BMISection({ showToast }) {
                     invalidateResult();
                   }}
                   aria-label={`Weight in ${weightUnit}`}
-                  className="mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none focus:ring-2 focus:ring-theme-primary"
+                  placeholder="0"
+                  className="mt-2 h-10 w-full min-w-0 rounded-xl bg-theme-surface/70 px-2 text-sm font-medium text-theme-ink outline-none placeholder:text-theme-ink-muted/50 focus:ring-2 focus:ring-theme-primary"
                 />
 
                 <div className="mt-2 flex items-center rounded-xl bg-theme-surface/70 p-0.5">
@@ -1408,14 +1414,14 @@ export default function BMISection({ showToast }) {
                   Your BMI
                 </p>
 
-                <p className="mt-2 text-2xl font-extrabold text-theme-primary">
+                <p className={`mt-2 text-2xl font-extrabold transition-colors ${calculated ? bmiTone(result.bmiClass).text : "text-theme-primary"}`}>
                   {calculated ? result.bmi.toFixed(1) : "--"}
                 </p>
 
                 <span
                   className={`mt-1 rounded-full px-2 py-1 text-[9px] font-bold uppercase leading-3 tracking-wide ${
                     calculated
-                      ? "bg-theme-sparkle-soft text-theme-primary"
+                      ? bmiTone(result.bmiClass).badge
                       : "bg-theme-surface text-theme-ink-muted"
                   }`}
                 >

@@ -255,7 +255,7 @@
 //               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-protein-green text-white">
 //                 <Calculator size={24} />
 //               </div>
-//               <h2 className="text-2xl font-extrabold text-protein-dark">
+//               <h2 className="mt-4 text-2xl font-extrabold text-protein-dark">
 //                 Know Your Exact Daily Protein Target
 //               </h2>
 //               <p className="mt-2 text-sm leading-relaxed text-gray-700">
@@ -569,7 +569,7 @@
 //       {/* 9. DOWNLOAD APP / WEB -> MOBILE BRIDGE */}
 //       <section
 //         id="download-app"
-//         className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8"
+//         className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8"
 //       >
 //         <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-protein-dark via-protein-hover to-protein-green p-6 text-white sm:p-10 lg:grid-cols-12">
 //           <div className="lg:col-span-6">
@@ -625,22 +625,21 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Activity,
   ArrowRight,
-  Award,
-  CalendarDays,
-  CheckCircle2,
-  Coins,
-  Dumbbell,
-  Flame,
   Gift,
-  HeartPulse,
-  ShieldCheck,
+  RefreshCw,
+  Award,
+  BarChart3,
+  Gamepad2,
+  Play,
+  SquareCheck,
+  Star,
+  CalendarDays,
+  Coins,
   Smartphone,
-  Sparkles,
-  Target,
   Trophy,
   Users,
-  Utensils,
 } from "lucide-react";
 import {
   clubImages,
@@ -650,34 +649,65 @@ import {
 } from "./ProteinClub/data/communities";
 import { useProteinClubAuth } from "../context/ProteinClubAuthContext";
 import ClubProteinCalculator from "../components/ProteinClub/ClubProteinCalculator";
+import {
+  FAMILY_GAME_PATH,
+  FAMILY_GAME_VIDEO,
+  FAMILY_GAME_VIDEO_TITLE,
+  familyGameImages,
+} from "./ProteinClub/data/familyGame";
+import VideoPopup from "../components/ProteinClub/VideoPopup";
+import goalBuildMuscle from "../assets/protein-club/goals/build-muscle.webp";
+import goalLoseFat from "../assets/protein-club/goals/lose-fat.webp";
+import goalImproveHealth from "../assets/protein-club/goals/improve-health.webp";
+import goalFamilyNutrition from "../assets/protein-club/goals/family-nutrition.webp";
+import goalEatMoreProtein from "../assets/protein-club/goals/eat-more-protein.webp";
+import goalStayActive from "../assets/protein-club/goals/stay-active.webp";
 
 const goalCards = [
-  { title: "Build Muscle", sub: "Lean muscle & strength", icon: Dumbbell, color: "text-protein-green", bg: "bg-protein-soft" },
-  { title: "Lose Fat", sub: "Satiety & calorie balance", icon: Flame, color: "text-theme-accent", bg: "bg-theme-accent-soft" },
-  { title: "Improve Health", sub: "Immunity & daily energy", icon: HeartPulse, color: "text-theme-primary", bg: "bg-theme-surface-alt" },
-  { title: "Family Nutrition", sub: "Balanced meals for all", icon: Users, color: "text-theme-primary", bg: "bg-theme-surface-alt" },
-  { title: "Eat More Protein", sub: "Make protein a habit", icon: Utensils, color: "text-amber-700", bg: "bg-amber-50" },
-  { title: "Stay Active", sub: "Stamina & active living", icon: Target, color: "text-protein-green", bg: "bg-protein-soft" },
+  { title: "Build Muscle", lines: ["Build", "Muscle"], image: goalBuildMuscle },
+  { title: "Lose Fat", lines: ["Lose", "Fat"], image: goalLoseFat },
+  { title: "Improve Health", lines: ["Improve", "Health"], image: goalImproveHealth },
+  { title: "Family Nutrition", lines: ["Family", "Nutrition"], image: goalFamilyNutrition },
+  { title: "Eat More Protein", lines: ["Eat More", "Protein"], image: goalEatMoreProtein },
+  { title: "Stay Active", lines: ["Stay", "Active"], image: goalStayActive },
+];
+
+const challengeHighlights = [
+  { icon: CalendarDays, label: "21 Fun", sub: "Challenges" },
+  { icon: Activity, label: "Track", sub: "& Protein" },
+  { icon: BarChart3, label: "Track Habit", sub: "Progress" },
+  { icon: Trophy, label: "Day 21", sub: "Protein Champion", gold: true },
+];
+
+const familyGameHighlights = [
+  { icon: SquareCheck, label: "Physical Kit", sub: "+ App" },
+  { icon: CalendarDays, label: "21 Fun", sub: "Challenges" },
+  { icon: Star, label: "Earn", sub: "Family Stars" },
+  { icon: Award, label: "Get", sub: "Certificate" },
 ];
 
 const whyJoinItems = [
   {
-    num: "01.",
+    icon: Users,
+    iconBg: "bg-theme-sparkle-soft text-protein-green",
     title: "Goal-Based Communities",
     desc: "Join dedicated groups for muscle gain, weight management, women's wellness, family meals, or vegetarian nutrition.",
   },
   {
-    num: "02.",
+    icon: CalendarDays,
+    iconBg: "bg-theme-accent-soft text-theme-accent",
     title: "21-Day Habit Challenges",
     desc: "Follow guided daily tasks that turn protein targets into an effortless everyday routine.",
   },
   {
-    num: "03.",
+    icon: Gift,
+    iconBg: "bg-protein-cream text-theme-accent-gold",
     title: "Healthy Engagement Rewards",
     desc: "Earn Protein Points for consistency and Protein Coins redeemable for discounts, delivery passes, and starter boxes.",
   },
   {
-    num: "04.",
+    icon: RefreshCw,
+    iconBg: "bg-theme-surface-alt text-theme-primary",
     title: "Unified EatProtein Account",
     desc: "Your protein target, streak, and community profile sync seamlessly across Website, Protein Club, and EatProtein App.",
   },
@@ -750,6 +780,7 @@ function LocalAppQrSvg() {
 export default function ProteinClub() {
   const { user } = useProteinClubAuth();
   const [selectedGoal, setSelectedGoal] = useState("");
+  const [videoOpen, setVideoOpen] = useState(false);
 
   const primaryCtaTo = user ? "/protein-club/my-club" : "/protein-club/register";
   const primaryCtaLabel = user ? "Open My Protein Club" : "Join Protein Club – FREE";
@@ -864,7 +895,7 @@ export default function ProteinClub() {
       </section>
 
       {/* 2. WHY JOIN */}
-      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="text-2xl font-extrabold text-protein-dark sm:text-3xl">
@@ -879,13 +910,15 @@ export default function ProteinClub() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {whyJoinItems.map((item) => (
             <div
-              key={item.num}
-              className="rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-theme-border-strong"
+              key={item.title}
+              className="group rounded-2xl border border-gray-200 bg-white p-5 transition hover:-translate-y-0.5 hover:border-theme-border-strong hover:shadow-sm"
             >
-              <span className="text-sm font-extrabold tabular-nums text-protein-green">
-                {item.num}
+              <span
+                className={`grid h-12 w-12 place-items-center rounded-2xl transition group-hover:scale-105 ${item.iconBg}`}
+              >
+                <item.icon size={24} />
               </span>
-              <h3 className="mt-2 text-lg font-extrabold text-gray-900">
+              <h3 className="mt-3 text-lg font-extrabold text-gray-900">
                 {item.title}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-gray-600">
@@ -896,130 +929,150 @@ export default function ProteinClub() {
         </div>
       </section>
 
-      {/* 3. PROTEIN CALCULATOR & 4. 21-DAY CHALLENGE SPLIT */}
-      
-<section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
-  <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
-
-    {/* Protein Calculator Spotlight - 50% */}
-    <div className="flex h-full flex-col rounded-3xl border border-theme-border bg-protein-surface p-5 sm:p-6">
-      <div>
-        {/* <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-protein-green text-white">
-          <Calculator size={24} />
-        </div> */}
-
-        <h2 className="text-2xl font-extrabold text-protein-dark">
-          Know Your Exact Daily Protein Target
-        </h2>
-
-        <p className="mt-2 text-sm leading-relaxed text-gray-700">
-          Pick a profile, enter your details and get your daily protein need in grams, with your BMI and a per-meal split, using ICMR-NIN 2020 guidance.
-        </p>
-      </div>
-
-      <div className="flex flex-1 flex-col">
+      {/* 3. PROTEIN CALCULATOR */}
+      <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
         <ClubProteinCalculator />
-      </div>
-    </div>
+      </section>
 
-    {/* 21-Day Protein Challenge Spotlight - 50% */}
-    <div className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-gradient-to-r from-protein-dark via-protein-hover to-protein-green p-5 text-white sm:p-8">
-
-      <div className="grid flex-1 grid-cols-1 items-center gap-6 sm:grid-cols-12">
-
-        <div className="sm:col-span-7">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-theme-sparkle">
-            <CalendarDays size={15} />
-            Flagship Habit Program
-          </span>
-
-          <h2 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">
-            21-Day Protein Challenge
-          </h2>
-
-          <p className="mt-2 text-sm leading-relaxed text-white/90">
-            Day 1: Know Your Requirement · Day 2: Protein-Rich Breakfast ·
-            Day 7: Track Your Intake · Day 21: Become a Protein Champion.
-          </p>
-
-          <div className="mt-4 space-y-1.5 text-xs font-medium text-white/80">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-theme-sparkle" />
-              <span>+100 Protein Points per daily task completed</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <CheckCircle2 size={15} className="text-theme-sparkle" />
-              <span>+500 Bonus Points for 7-day & 14-day streaks</span>
+      {/* 4. 21-DAY PROTEIN CHALLENGE + FAMILY GAME */}
+      <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
+          {/* 21-Day Protein Challenge */}
+          <div className="relative flex items-center gap-4 overflow-hidden rounded-3xl bg-gradient-to-r from-protein-tint via-white to-white p-4 sm:p-5">
+            <img
+              src={familyGameImages.challengeRunner}
+              alt="Woman taking the 21-Day Protein Challenge"
+              className="hidden h-60 w-auto shrink-0 object-contain mix-blend-multiply sm:block"
+            />
+            <div className="min-w-0 flex-1">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-theme-accent px-3.5 py-1 text-sm font-extrabold text-white shadow-sm">
+                <Star size={15} fill="currentColor" /> 21-Day
+              </span>
+              <h2 className="mt-2 text-3xl font-extrabold leading-tight text-protein-dark sm:text-4xl">
+                Protein Challenge
+              </h2>
+              <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-gray-700">
+                A simple, guided 21-day program to build a lasting protein habit.
+              </p>
+              <div className="mt-4 grid grid-cols-4 gap-2">
+                {challengeHighlights.map(({ icon: Icon, label, sub, gold }) => (
+                  <div key={label + sub} className="flex flex-col items-center text-center">
+                    <span
+                      className={`grid h-10 w-10 place-items-center rounded-xl ${
+                        gold ? "bg-protein-cream text-theme-accent-gold" : "bg-theme-sparkle-soft text-protein-green"
+                      }`}
+                    >
+                      <Icon size={20} />
+                    </span>
+                    <span className="mt-1.5 text-[11px] font-semibold leading-tight text-protein-dark sm:text-xs">
+                      {label}
+                      <br />
+                      {sub}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <Link
+                to="/protein-club/challenges"
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-theme-accent hover:text-theme-accent-hover"
+              >
+                Join the 21-Day Challenge <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
 
-          <Link
-            to="/protein-club/challenges"
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-protein-orange px-6 py-3 text-sm font-extrabold text-white shadow transition hover:bg-protein-orange2"
-          >
-            Join 21-Day Challenge
-            <ArrowRight size={16} />
-          </Link>
+          {/* Family Health & Happiness Game */}
+          <div className="grid grid-cols-1 items-center gap-4 rounded-3xl border-2 border-theme-sparkle-border bg-white p-4 shadow-sm sm:grid-cols-5 sm:p-5">
+            <div className="sm:col-span-3">
+              <div className="flex items-start gap-3">
+                <Gamepad2 size={38} className="mt-1 shrink-0 text-protein-green" />
+                <div>
+                  <span className="inline-flex rounded-full bg-theme-accent px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-white">
+                    New
+                  </span>
+                  <h2 className="mt-1 text-2xl font-extrabold leading-tight text-protein-dark sm:text-[1.7rem]">
+                    Family Health &amp;
+                    <br />
+                    Happiness Game
+                  </h2>
+                </div>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-gray-700">
+                A fun, 21-day family game to build healthy eating, daily habits, fitness and stronger family bonding.
+              </p>
+              <div className="mt-3 grid grid-cols-4 gap-1.5">
+                {familyGameHighlights.map(({ icon: Icon, label, sub }) => (
+                  <div key={label + sub} className="flex items-start gap-1">
+                    <Icon size={14} className="mt-0.5 shrink-0 text-protein-green" />
+                    <span className="text-[10px] font-semibold leading-tight text-protein-dark sm:text-[11px]">
+                      {label}
+                      <br />
+                      {sub}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  to={FAMILY_GAME_PATH}
+                  className="inline-flex items-center gap-2 rounded-full bg-theme-accent px-5 py-2.5 text-sm font-extrabold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-theme-accent-hover"
+                >
+                  Explore Family Game <ArrowRight size={16} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setVideoOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-protein-green px-4 py-2 text-sm font-extrabold text-protein-green transition hover:bg-protein-soft"
+                >
+                  How It Works <Play size={13} fill="currentColor" />
+                </button>
+              </div>
+            </div>
+            <img
+              src={familyGameImages.familyKitPreview}
+              alt="EatProtein Family Health & Happiness game kit"
+              className="mx-auto w-full max-w-xs object-contain mix-blend-multiply sm:col-span-2"
+            />
+          </div>
         </div>
-
-        <div className="sm:col-span-5">
-          <img
-            src={clubImages.challengeDuo}
-            alt="21-Day Protein Challenge participants"
-            className="h-52 w-full rounded-2xl object-cover shadow-md sm:h-64"
-          />
-        </div>
-
-      </div>
-    </div>
-
-  </div>
-</section>
-
+      </section>
 
       {/* 5. CHOOSE YOUR GOAL */}
-      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-extrabold text-protein-dark sm:text-3xl">
-              Choose Your Goal
-            </h2>
-            <p className="mt-1 text-sm text-gray-600">
-              Select a goal to get personalized daily targets and matching communities.
-            </p>
-          </div>
+      <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mb-4 text-center">
+          <h2 className="text-2xl font-extrabold text-protein-dark sm:text-3xl">
+            What&apos;s Your Goal?
+          </h2>
+          <p className="mt-1 text-sm text-gray-600">
+            Choose your goal and get personalized communities, challenges and content.
+          </p>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
           {goalCards.map((g) => {
-            const Icon = g.icon;
             const isSelected = selectedGoal === g.title;
-
             return (
               <button
                 type="button"
                 key={g.title}
                 onClick={() => setSelectedGoal(isSelected ? "" : g.title)}
                 aria-pressed={isSelected}
-                className={`group flex flex-col items-start rounded-2xl border p-4 text-left transition hover:-translate-y-0.5 hover:shadow-sm ${
+                className={`group flex items-center gap-3 rounded-xl border bg-white px-3 py-2.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
                   isSelected
-                    ? "border-protein-green bg-protein-soft shadow-sm ring-1 ring-protein-green"
-                    : "border-gray-200 bg-white hover:border-protein-green"
+                    ? "border-protein-green ring-1 ring-protein-green"
+                    : "border-theme-border hover:border-theme-border-strong"
                 }`}
               >
-                <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${g.bg}`}>
-                  <Icon size={22} className={g.color} />
-                </div>
-                <h3 className="mt-3 text-sm font-extrabold text-gray-900 group-hover:text-protein-green">
-                  {g.title}
-                </h3>
-                <p className="mt-1 text-xs text-gray-600">{g.sub}</p>
-                {isSelected && (
-                  <span className="mt-2 text-xs font-bold text-protein-green">
-                    ✓ Selected
-                  </span>
-                )}
+                <img
+                  src={g.image}
+                  alt=""
+                  className="h-14 w-14 shrink-0 object-contain mix-blend-multiply"
+                />
+                <span className="text-sm font-extrabold leading-tight text-protein-dark group-hover:text-protein-green">
+                  {g.lines[0]}
+                  <br />
+                  {g.lines[1]}
+                </span>
               </button>
             );
           })}
@@ -1027,7 +1080,7 @@ export default function ProteinClub() {
       </section>
 
       {/* 6. FIND YOUR COMMUNITY */}
-      <section id="communities" className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section id="communities" className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="text-2xl font-extrabold text-protein-dark sm:text-3xl">
@@ -1115,7 +1168,7 @@ export default function ProteinClub() {
       </section>
 
       {/* 7. PROTEIN CHAMPIONS & REWARDS */}
-      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Champions */}
           <div className="rounded-3xl border border-gray-200 bg-white p-6 lg:col-span-6">
@@ -1218,7 +1271,7 @@ export default function ProteinClub() {
       </section>
 
       {/* 8. SUCCESS STORIES */}
-      <section className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1440px] px-4 py-4 sm:px-6 lg:px-8">
         <div className="mb-5">
           <h2 className="text-2xl font-extrabold text-protein-dark sm:text-3xl">
             Member Success Stories
@@ -1252,7 +1305,7 @@ export default function ProteinClub() {
       {/* 9. DOWNLOAD APP / WEB -> MOBILE BRIDGE */}
       <section
         id="download-app"
-        className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8"
+        className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8"
       >
         <div className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-3xl bg-gradient-to-r from-protein-dark via-protein-hover to-protein-green p-6 text-white sm:p-10 lg:grid-cols-12">
           <div className="lg:col-span-6">
@@ -1300,6 +1353,14 @@ export default function ProteinClub() {
           </div>
         </div>
       </section>
+
+      <VideoPopup
+        open={videoOpen}
+        onClose={() => setVideoOpen(false)}
+        src={FAMILY_GAME_VIDEO}
+        poster={familyGameImages.familyHero}
+        title={FAMILY_GAME_VIDEO_TITLE}
+      />
     </div>
   );
 }

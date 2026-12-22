@@ -549,7 +549,7 @@ export default function CommunityDetails() {
                   className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-extrabold transition sm:text-sm ${
                     isJoined
                       ? "border border-protein-green bg-protein-soft text-protein-green"
-                      : "bg-protein-green text-white shadow-sm hover:bg-protein-hover"
+                      : "bg-theme-accent text-white shadow-sm hover:bg-theme-accent-hover"
                   }`}
                 >
                   {isJoined ? (
