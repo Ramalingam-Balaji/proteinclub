@@ -6,10 +6,10 @@ import {
 } from "lucide-react";
 import { useProteinClubAuth } from "../../context/ProteinClubAuthContext";
 import {
-  INDIAN_STATES, MAX_KIT_QTY, PAYMENT_METHODS, createKitOrder, deleteAddress, fetchAddresses, payKitOrder, priceKitOrder, saveAddress,
+  INDIAN_STATES, MAX_KIT_QTY, createKitOrder, deleteAddress, fetchAddresses, payKitOrder, priceKitOrder, saveAddress,
   validateAddress,
 } from "../../services/kitOrderService";
-import { DemoPaymentModal, money, paymentIcon } from "../../components/ProteinClub/KitOrderParts";
+import { money, useKitPayment } from "../../components/ProteinClub/KitOrderParts";
 import { FAMILY_GAME_PATH, KIT_CHECKOUT_PATH, ORDERS_PATH, familyGameImages, familyKitOffer, kitItems } from "./data/familyGame";
 
 const emptyAddress = { fullName: "", phone: "", line1: "", line2: "", landmark: "", city: "", state: "", pincode: "", type: "home" };
@@ -53,10 +53,8 @@ export default function KitCheckout() {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState(emptyAddress);
   const [saveForLater, setSaveForLater] = useState(true);
-  const [method, setMethod] = useState("upi");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const [pendingOrder, setPendingOrder] = useState(null);
 
   const price = useMemo(() => priceKitOrder(offer, qty), [offer, qty]);
 
@@ -107,12 +105,10 @@ export default function KitCheckout() {
         setSelectedId(saved.id);
         setAdding(false);
       }
-      const order = await createKitOrder({ user, offer, quantity: qty, address: chosenAddress, contact, paymentMethod: method, paid: false });
-      if (method === "cod") {
-        navigate(`${ORDERS_PATH}/${order.id}`, { state: { placed: true } });
-      } else {
-        setPendingOrder(order);
-      }
+      // The order is saved as "payment pending", then Razorpay opens. It is
+      // confirmed only when Razorpay reports the payment.
+      const order = await createKitOrder({ user, offer, quantity: qty, address: chosenAddress, contact });
+      await pay(order);
     } catch (err) {
       setError(err.message || "Could not place the order. Please try again.");
     } finally {
@@ -120,18 +116,22 @@ export default function KitCheckout() {
     }
   };
 
-  const onPaid = async () => {
-    const order = await payKitOrder(pendingOrder.id, user.uid);
-    setPendingOrder(null);
-    navigate(`${ORDERS_PATH}/${order.id}`, { state: { placed: true } });
-  };
-
-  const onPaymentDismissed = () => {
-    const id = pendingOrder.id;
-    setPendingOrder(null);
-    showToast("Payment not completed. You can pay from your order page.", "info");
-    navigate(`${ORDERS_PATH}/${id}`);
-  };
+  const { pay, paymentModal } = useKitPayment({
+    onPaid: async (order, payment) => {
+      try {
+        const paidOrder = await payKitOrder(order.id, user.uid, payment);
+        navigate(`${ORDERS_PATH}/${paidOrder.id}`, { state: { placed: true } });
+      } catch (err) {
+        showToast(err.message, "error");
+        navigate(`${ORDERS_PATH}/${order.id}`);
+      }
+    },
+    onDismiss: (order) => {
+      showToast("Payment not completed. You can pay from your order page.", "info");
+      navigate(`${ORDERS_PATH}/${order.id}`);
+    },
+    onError: (err) => setError(err.message),
+  });
 
   return (
     <div className="min-h-screen bg-protein-surface">
@@ -270,27 +270,6 @@ export default function KitCheckout() {
                   )}
                 </Section>
 
-                <Section step={3} title="Payment method" icon={ShieldCheck}>
-                  <div className="grid gap-2.5 sm:grid-cols-2">
-                    {PAYMENT_METHODS.map((m) => {
-                      const Icon = paymentIcon[m.id];
-                      const active = method === m.id;
-                      return (
-                        <label key={m.id} className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition ${active ? "border-protein-green bg-protein-soft/60 ring-1 ring-protein-green" : "border-protein-border hover:border-protein-green/50"}`}>
-                          <input type="radio" name="payment" className="h-4 w-4 accent-[#006B63]" checked={active} onChange={() => setMethod(m.id)} />
-                          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${active ? "bg-protein-green text-white" : "bg-protein-soft text-protein-green"}`}><Icon size={19} /></span>
-                          <span><span className="block text-sm font-bold text-protein-dark">{m.label}</span><span className="block text-xs text-protein-muted">{m.hint}</span></span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  <p className="mt-3 flex items-start gap-2 text-xs text-protein-muted">
-                    <ShieldCheck size={14} className="mt-0.5 shrink-0 text-protein-green" />
-                    {method === "cod"
-                      ? "Pay in cash or UPI to the delivery partner when the kit arrives."
-                      : "You'll enter your payment details on the payment gateway's secure page. EatProtein never sees or stores your card or bank details."}
-                  </p>
-                </Section>
               </>
             )}
           </div>
@@ -327,12 +306,18 @@ export default function KitCheckout() {
                 {user ? (
                   <button type="button" onClick={placeOrder} disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-theme-accent py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-theme-accent-hover disabled:opacity-70">
                     {busy ? <Loader2 size={18} className="animate-spin" /> : <ShoppingBag size={18} />}
-                    {method === "cod" ? "Place order (Cash on delivery)" : `Place order & pay ${money(offer.currency, price.total)}`}
+                    {`Place order & pay ${money(offer.currency, price.total)}`}
                   </button>
                 ) : (
                   <Link to="/protein-club/login" state={{ from: { pathname: location.pathname } }} className="flex w-full items-center justify-center gap-2 rounded-2xl bg-theme-accent py-3.5 text-base font-extrabold text-white hover:bg-theme-accent-hover">
                     <LogIn size={18} /> Sign in to continue
                   </Link>
+                )}
+                {user && (
+                  <p className="mt-2.5 flex items-start gap-1.5 text-[11px] leading-snug text-protein-muted">
+                    <ShieldCheck size={13} className="mt-px shrink-0 text-protein-green" />
+                    Pay securely with Razorpay: UPI, cards, net banking or wallets. EatProtein never sees your card or bank details.
+                  </p>
                 )}
               </div>
             </div>
@@ -344,15 +329,7 @@ export default function KitCheckout() {
         </div>
       </div>
 
-      <DemoPaymentModal
-        open={Boolean(pendingOrder)}
-        amount={pendingOrder?.pricing.total}
-        currency={offer.currency}
-        method={method}
-        orderNumber={pendingOrder?.number}
-        onSuccess={onPaid}
-        onDismiss={onPaymentDismissed}
-      />
+      {paymentModal}
     </div>
   );
 }

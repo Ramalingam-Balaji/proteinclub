@@ -6,7 +6,7 @@
  * Replace these functions with the backend APIs when they exist:
  *   KT1 GET  /kits/family            -> the offer (price, MRP)
  *   KT2 POST /orders                 -> createKitOrder
- *   KT3 POST /orders/{id}/pay        -> payment gateway order (e.g. Razorpay)
+ *   KT3 POST /orders/{id}/pay        -> Razorpay order id (see services/razorpay.js)
  *   KT4 GET  /orders/{id}            -> fetchKitOrder / tracking
  *   KT6 POST /webhooks/payment       -> the server marks the order paid
  * Card, UPI and bank details are entered on the payment gateway's own page,
@@ -24,7 +24,11 @@ export const INDIAN_STATES = [
   "Andaman and Nicobar Islands", "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Lakshadweep",
 ];
 
+// Checkout always pays online through Razorpay, where the customer picks
+// UPI, card, net banking or wallet. The other ids are kept so orders that
+// record the exact method (from the backend / Razorpay) still get a label.
 export const PAYMENT_METHODS = [
+  { id: "razorpay", label: "Online payment (Razorpay)", hint: "UPI, cards, net banking, wallets" },
   { id: "upi", label: "UPI", hint: "Google Pay, PhonePe, Paytm or any UPI app" },
   { id: "card", label: "Credit / Debit card", hint: "Visa, Mastercard, RuPay" },
   { id: "netbanking", label: "Net banking", hint: "All major Indian banks" },
@@ -104,14 +108,15 @@ export function priceKitOrder(offer, qty) {
 const orderNumber = () => `EP-${Math.floor(20000 + Math.random() * 79999)}`;
 
 /**
- * KT2 + KT3 in one step for the demo. `paid` is false when the member closes
- * the payment window; the order is then kept as "payment pending".
+ * KT2: creates the order as "payment pending". It becomes "confirmed" only
+ * when Razorpay reports the payment (payKitOrder). If the member closes the
+ * Razorpay window, the order stays pending and can be paid from its page.
  */
-export async function createKitOrder({ user, offer, quantity, address, contact, paymentMethod, paid }) {
+export async function createKitOrder({ user, offer, quantity, address, contact, paymentMethod = "razorpay", paid = false }) {
   if (!user) throw new Error("Please sign in to place your order.");
   const error = validateAddress(address);
   if (error) throw new Error(error);
-  if (!PAYMENT_METHODS.some((m) => m.id === paymentMethod)) throw new Error("Choose a payment method.");
+  if (!PAYMENT_METHODS.some((m) => m.id === paymentMethod)) throw new Error("Unknown payment method.");
 
   const price = priceKitOrder(offer, quantity);
   const now = new Date().toISOString();
@@ -145,13 +150,22 @@ export async function createKitOrder({ user, offer, quantity, address, contact, 
   return clone(order);
 }
 
-/** Retry payment for an order left at "payment pending". */
-export async function payKitOrder(orderId, uid) {
+/**
+ * Marks a "payment pending" order paid after Razorpay's success callback.
+ * With the backend, KT6 does this after checking razorpay_signature; the
+ * website then only re-reads the order.
+ */
+export async function payKitOrder(orderId, uid, payment = {}) {
   let result = null;
   updateStore((s) => {
     const o = (s.kitOrders || []).find((x) => x.id === orderId && x.uid === uid);
     if (!o || o.status !== "payment_pending") return;
-    o.payment = { ...o.payment, status: "paid", reference: `pay_demo_${Math.random().toString(36).slice(2, 12)}` };
+    o.payment = {
+      ...o.payment,
+      status: "paid",
+      reference: payment.paymentId || `pay_demo_${Math.random().toString(36).slice(2, 12)}`,
+      ...(payment.razorpayOrderId ? { gatewayOrderId: payment.razorpayOrderId } : {}),
+    };
     o.status = "confirmed";
     o.history.push({ status: "confirmed", at: new Date().toISOString() });
     result = clone(o);

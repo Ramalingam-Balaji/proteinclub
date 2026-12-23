@@ -6,7 +6,7 @@ import {
 import ProteinClubLayout from "../../components/ProteinClub/ProteinClubLayout";
 import { useProteinClubAuth } from "../../context/ProteinClubAuthContext";
 import { cancelKitOrder, fetchKitOrder, fetchKitOrders, payKitOrder } from "../../services/kitOrderService";
-import { DemoPaymentModal, OrderStatusBadge, OrderTimeline, formatDate, money, paymentLabel } from "../../components/ProteinClub/KitOrderParts";
+import { OrderStatusBadge, OrderTimeline, formatDate, money, paymentLabel, useKitPayment } from "../../components/ProteinClub/KitOrderParts";
 import { FAMILY_GAME_PATH, ORDERS_PATH, familyGameImages } from "./data/familyGame";
 
 function SignInPrompt({ from }) {
@@ -91,7 +91,6 @@ export function KitOrderDetail() {
   const { user, showToast } = useProteinClubAuth();
   const location = useLocation();
   const [order, setOrder] = useState(undefined);
-  const [paying, setPaying] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
   const justPlaced = Boolean(location.state?.placed);
 
@@ -111,12 +110,18 @@ export function KitOrderDetail() {
     setConfirmCancel(false);
   };
 
-  const onPaid = async () => {
-    const next = await payKitOrder(order.id, user.uid);
-    setPaying(false);
-    setOrder(next);
-    showToast("Payment received. Your order is confirmed!");
-  };
+  const { pay, paymentModal } = useKitPayment({
+    onPaid: async (paidOrder, payment) => {
+      try {
+        setOrder(await payKitOrder(paidOrder.id, user.uid, payment));
+        showToast("Payment received. Your order is confirmed!");
+      } catch (err) {
+        showToast(err.message, "error");
+        load();
+      }
+    },
+    onError: (err) => showToast(err.message, "error"),
+  });
 
   const Box = ({ icon: Icon, title, children }) => (
     <div className="rounded-3xl border border-protein-border bg-white p-5 shadow-sm">
@@ -153,7 +158,7 @@ export function KitOrderDetail() {
                 <p className="font-extrabold text-amber-800">Payment not completed</p>
                 <p className="text-sm text-amber-700">Your order is saved. Pay {money(order.currency, order.pricing.total)} to confirm it.</p>
               </div>
-              <button type="button" onClick={() => setPaying(true)} className="inline-flex items-center gap-2 rounded-xl bg-theme-accent px-5 py-2.5 text-sm font-extrabold text-white hover:bg-theme-accent-hover">
+              <button type="button" onClick={() => pay(order)} className="inline-flex items-center gap-2 rounded-xl bg-theme-accent px-5 py-2.5 text-sm font-extrabold text-white hover:bg-theme-accent-hover">
                 <CreditCard size={16} /> Pay now
               </button>
             </div>
@@ -237,15 +242,7 @@ export function KitOrderDetail() {
             </div>
           )}
 
-          <DemoPaymentModal
-            open={paying}
-            amount={order.pricing.total}
-            currency={order.currency}
-            method={order.payment.method}
-            orderNumber={order.number}
-            onSuccess={onPaid}
-            onDismiss={() => setPaying(false)}
-          />
+          {paymentModal}
         </>
       )}
     </ProteinClubLayout>

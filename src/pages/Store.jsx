@@ -3796,28 +3796,24 @@ const benefits = [
     title: "More Visibility",
     description:
       "Get discovered by customers in your local area through the EatProtein app.",
-    iconStyle: "bg-theme-surface-alt text-theme-primary",
   },
   {
     icon: ShoppingCart,
     title: "Increase Store Orders",
     description:
       "Receive online orders from nearby customers looking for healthy, high-protein foods.",
-    iconStyle: "bg-theme-accent-soft text-theme-accent",
   },
   {
     icon: Megaphone,
     title: "Marketing Support",
     description:
       "Get featured in the app, promotions and local marketing campaigns.",
-    iconStyle: "bg-theme-sparkle-soft text-theme-primary",
   },
   {
     icon: Heart,
     title: "Be Part of a Healthier Community",
     description:
       "Support people in making better food choices and build long-term customer trust.",
-    iconStyle: "bg-theme-surface text-theme-primary",
   },
 ];
 
@@ -3875,45 +3871,42 @@ const requirements = [
 ];
 
 const communityBenefits = [
-  { icon: UsersRound, text: "More Customers", color: "bg-theme-surface-alt text-theme-primary" },
+  { icon: UsersRound, text: "More Customers" },
   {
     icon: ChartNoAxesCombined,
     text: "Higher Order Volume",
-    color: "bg-theme-accent-soft text-theme-accent",
   },
   {
-    icon: UsersRound,
+    icon: MapPin,
     text: "Local Community Trust",
-    color: "bg-theme-sparkle-soft text-theme-primary",
   },
   {
     icon: Heart,
     text: "Be Part of a Bigger Mission",
-    color: "bg-theme-surface text-theme-primary",
   },
 ];
 
-function SectionLabel({ children }) {
+/* =========================================
+   SMALL UI PIECES (same styles as the Franchise page)
+========================================= */
+
+function Eyebrow({ children, className = "" }) {
   return (
-    <span className="inline-flex w-fit items-center rounded-full border border-theme-border/70 bg-theme-surface-alt px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-theme-primary sm:text-xs">
+    <p className={`text-[11px] font-bold uppercase tracking-[0.16em] text-theme-primary sm:text-xs ${className}`}>
       {children}
-    </span>
+    </p>
   );
 }
 
 function SectionHeading({ eyebrow, title, description }) {
   return (
-    <div className="mx-auto mb-7 max-w-3xl text-center sm:mb-9">
-      {eyebrow && (
-        <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-theme-accent sm:text-xs">
-          {eyebrow}
-        </p>
-      )}
-      <h2 className="text-[28px] font-bold leading-tight tracking-tight text-theme-ink sm:text-[36px]">
+    <div className="text-center">
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      <h2 className="mt-1.5 text-[26px] font-extrabold tracking-tight text-theme-ink sm:text-[34px]">
         {title}
       </h2>
       {description && (
-        <p className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-6 text-theme-ink-muted sm:text-base">
+        <p className="mx-auto mt-1 max-w-2xl text-sm font-medium text-theme-ink-muted sm:text-base">
           {description}
         </p>
       )}
@@ -3923,15 +3916,19 @@ function SectionHeading({ eyebrow, title, description }) {
 
 function CheckItem({ children }) {
   return (
-    <li className="flex items-start gap-2.5 text-sm font-medium leading-6 text-theme-ink-muted sm:text-base">
-      <CheckCircle2
-        size={19}
-        className="mt-1 shrink-0 fill-theme-sparkle text-white"
-      />
+    <li className="flex items-start gap-2.5 text-sm font-medium leading-6 text-theme-ink-muted sm:text-[15px]">
+      <CheckCircle2 size={19} className="mt-0.5 shrink-0 fill-theme-sparkle text-white" />
       <span>{children}</span>
     </li>
   );
 }
+
+const heroHighlights = [
+  { icon: UsersRound, title: "Reach Nearby Customers", text: "Get discovered by health-focused shoppers in your area." },
+  { icon: ChartNoAxesCombined, title: "Increase Store Orders", text: "Receive online orders through the EatProtein app." },
+  { icon: Megaphone, title: "Marketing Support", text: "Get featured in the app and local campaigns." },
+  { icon: Heart, title: "Healthier Community", text: "Help people make better food choices every day." },
+];
 
 /* =========================================
    STORE PARTNER PAGE
@@ -3941,7 +3938,7 @@ export default function StorePartner() {
   const navigate = useNavigate();
 
   // Open the dedicated store registration page.
-  const scrollToRegistration = () => {
+  const goToRegistration = () => {
     navigate("/store-registration/form");
   };
 
@@ -3950,268 +3947,255 @@ export default function StorePartner() {
     if (!section) return;
 
     const navbar = document.querySelector("header");
-    const navbarHeight = navbar
-      ? navbar.getBoundingClientRect().height
-      : 95;
-
-    const top =
-      section.getBoundingClientRect().top +
-      window.scrollY -
-      navbarHeight -
-      20;
+    const navbarHeight = navbar ? navbar.getBoundingClientRect().height : 95;
+    const top = section.getBoundingClientRect().top + window.scrollY - navbarHeight - 20;
 
     window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
   };
 
   return (
-    <main className="relative m-0 min-h-screen w-full overflow-x-clip bg-white p-0 font-sans text-theme-ink">
-      {/* HERO */}
+    <main className="min-h-screen overflow-hidden bg-white font-sans text-theme-ink">
+      {/* ============================ HERO ============================ */}
       <section
         id="store-partner"
-        className="relative isolate m-0 block w-full overflow-hidden bg-gradient-to-br from-theme-surface via-white to-theme-surface-alt p-0"
+        className="relative bg-gradient-to-br from-theme-sparkle-soft via-white to-theme-surface-alt"
       >
-        <div className="absolute inset-0 -z-10 bg-gradient-to-br from-theme-surface via-white to-theme-surface-alt" />
+        <div className="mx-auto grid max-w-7xl items-center gap-7 px-4 pb-6 pt-7 sm:px-6 sm:pt-10 lg:grid-cols-[1fr_1.05fr] lg:gap-10 lg:px-8 lg:pb-8 lg:pt-10">
+          <div>
+            <span className="inline-flex rounded-full border border-theme-sparkle-border bg-theme-sparkle-soft px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-theme-primary">
+              For Store Owners
+            </span>
 
-        <div className="mx-auto grid max-w-[1400px] items-center gap-7 px-4 py-9 sm:px-6 sm:py-12 lg:grid-cols-2 lg:gap-5 lg:px-10 lg:py-14">
-          <div className="relative z-20 order-1">
-            <SectionLabel>For Store Owners</SectionLabel>
-
-            <h1 className="mt-3 max-w-xl text-[40px] font-extrabold leading-[1.08] tracking-tight text-theme-ink sm:text-[48px] lg:text-[52px]">
+            <h1 className="mt-4 text-[34px] font-extrabold leading-[1.08] tracking-tight text-theme-primary-dark sm:text-[46px] lg:text-[52px]">
               Join EatProtein
-              <span className="block">
-                as a <span className="text-theme-primary">Store Partner</span>
-              </span>
+              <br />
+              as a <span className="text-theme-accent">Store Partner</span>.
             </h1>
 
-            <p className="mt-4 max-w-lg text-base font-medium leading-7 text-theme-ink-muted sm:text-lg">
+            <p className="mt-4 max-w-xl text-[15px] font-medium leading-7 text-theme-ink-muted sm:text-lg">
               List your store, reach more customers and grow your sales with
               EatProtein.
             </p>
 
-            <div className="mt-6 flex flex-wrap gap-3">
+            <div className="mt-6 flex flex-col gap-3 min-[460px]:flex-row">
               <button
                 type="button"
-                onClick={scrollToRegistration}
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-theme-accent px-6 py-3.5 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-theme-accent-hover sm:text-base"
+                onClick={goToRegistration}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-theme-accent px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-theme-accent/25 transition hover:-translate-y-0.5 hover:bg-theme-accent-hover sm:text-base"
               >
-                Register Your Store <ArrowRight size={17} />
+                Register Your Store
+                <ArrowRight size={18} />
               </button>
 
               <button
                 type="button"
                 onClick={scrollToBenefits}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-theme-primary bg-white/90 px-6 py-3.5 text-sm font-semibold text-theme-primary transition hover:bg-theme-primary hover:text-white sm:text-base"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-theme-primary bg-white px-6 py-3 text-sm font-bold text-theme-primary transition hover:-translate-y-0.5 hover:bg-theme-surface-alt sm:text-base"
               >
                 View Benefits
               </button>
             </div>
 
-            <div className="mt-7 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 sm:gap-3">
-              {[
-                { icon: UsersRound, text: "Reach Nearby Customers" },
-                { icon: ChartNoAxesCombined, text: "Increase Store Orders" },
-                { icon: Megaphone, text: "Marketing Support" },
-                { icon: Heart, text: "Be Part of a Healthier Community" },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.text} className="flex flex-col items-center text-center">
-                    <div className="grid h-10 w-10 place-items-center rounded-xl border border-theme-border/60 bg-white text-theme-primary shadow-sm sm:h-11 sm:w-11">
-                      <Icon size={21} strokeWidth={2.2} />
-                    </div>
-                    <p className="mt-2 max-w-28 text-xs font-bold leading-4 text-theme-ink">
-                      {item.text}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2">
+              {["Store listing on the app", "Orders from nearby customers", "Ongoing team support"].map((item) => (
+                <li key={item} className="flex items-center gap-1.5 text-sm font-semibold text-theme-ink">
+                  <CheckCircle2 size={18} className="fill-theme-sparkle text-white" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="relative order-2 min-w-0">
-            <div className="absolute inset-6 rounded-full bg-theme-primary/15 blur-3xl" />
+          <div className="relative w-full overflow-hidden rounded-3xl border-4 border-white bg-theme-primary-deep shadow-[0_20px_50px_-20px_rgb(0_75_69/0.45)]">
             <img
               src="/assets/store-partner-hero1.webp"
-              alt="EatProtein store partner in a healthy food store"
+              alt="EatProtein store partner in front of a healthy food store"
               fetchPriority="high"
-              className="relative z-10 mx-auto max-h-[420px] w-full rounded-2xl object-contain object-center sm:max-h-[470px] lg:max-h-[500px]"
+              className="aspect-[16/10] w-full object-cover object-left"
             />
+          </div>
+        </div>
+
+        {/* Highlights strip */}
+        <div className="mx-auto max-w-7xl px-4 pb-6 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-theme-border/60 bg-white/90 p-4 shadow-card min-[480px]:grid-cols-2 sm:p-5 lg:grid-cols-4 lg:gap-0">
+            {heroHighlights.map(({ icon: Icon, title, text }, index) => (
+              <div
+                key={title}
+                className={`flex items-start gap-3 lg:px-4 ${index > 0 ? "lg:border-l lg:border-theme-border/70" : ""}`}
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-theme-sparkle-soft text-theme-primary">
+                  <Icon size={22} />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-theme-ink">{title}</h3>
+                  <p className="mt-0.5 text-xs font-medium leading-[1.55] text-theme-ink-muted">{text}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* BENEFITS */}
-      <section
-        id="store-benefits"
-        className="scroll-mt-20 px-4 py-9 sm:px-6 sm:py-12 lg:px-10"
-      >
-        <div className="mx-auto max-w-[1400px]">
+      {/* ========================== BENEFITS ========================== */}
+      <section id="store-benefits" className="scroll-mt-24 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+        <div className="mx-auto max-w-7xl">
           <SectionHeading
-            eyebrow="Partner with a purpose"
+            eyebrow="Partner with a Purpose"
             title={<>Why Partner with <span className="text-theme-primary">EatProtein?</span></>}
             description="We work with local food stores to make healthy protein foods accessible to more people."
           />
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {benefits.map((item) => {
-              const Icon = item.icon;
-              return (
-                <article
-                  key={item.title}
-                  className="group rounded-2xl border border-theme-border/60 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-theme-border-strong hover:shadow-lg sm:p-6"
-                >
-                  <div className={`grid h-11 w-11 place-items-center rounded-xl ${item.iconStyle}`}>
-                    <Icon size={24} />
-                  </div>
-                  <h3 className="mt-3 text-base font-bold leading-6 text-theme-ink sm:text-lg">
-                    {item.title}
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {benefits.map(({ icon: Icon, title, description }) => (
+              <article
+                key={title}
+                className="rounded-2xl border border-theme-border/70 bg-gradient-to-br from-white via-white to-theme-sparkle-soft p-5 shadow-sm transition hover:-translate-y-1 hover:border-theme-border-strong hover:shadow-card"
+              >
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-theme-sparkle-soft text-theme-primary">
+                  <Icon size={24} />
+                </span>
+                <h3 className="mt-4 text-lg font-extrabold leading-6 text-theme-ink">{title}</h3>
+                <p className="mt-1.5 text-sm font-medium leading-6 text-theme-ink-muted">{description}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ======================== HOW IT WORKS ======================== */}
+      <section id="store-how-it-works" className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
+        <div className="mx-auto max-w-7xl">
+          <SectionHeading
+            eyebrow="Simple Onboarding"
+            title="How It Works"
+            description="Get your store live on EatProtein in just a few easy steps."
+          />
+
+          <ol className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2">
+            {onboardingSteps.map(({ icon: Icon, title, description }, index) => (
+              <li
+                key={title}
+                className="relative flex items-start gap-4 rounded-2xl border border-theme-border/50 bg-white p-4 shadow-sm lg:flex-col lg:items-center lg:border-0 lg:bg-transparent lg:p-0 lg:text-center lg:shadow-none"
+              >
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-theme-sparkle-border bg-white text-theme-primary shadow-card lg:h-16 lg:w-16">
+                  <Icon size={28} />
+                </span>
+
+                {index < onboardingSteps.length - 1 && (
+                  <ArrowRight
+                    size={22}
+                    aria-hidden="true"
+                    className="absolute -right-3 top-5 hidden text-theme-ink-muted/50 lg:block"
+                  />
+                )}
+
+                <div>
+                  <h3 className="text-base font-extrabold text-theme-ink lg:mt-3">
+                    {index + 1}. {title}
                   </h3>
-                  <p className="mt-2 text-xs font-medium leading-5 text-theme-ink-muted sm:text-sm sm:leading-6">
-                    {item.description}
+                  <p className="mt-1 text-sm font-medium leading-5 text-theme-ink-muted lg:mx-auto lg:max-w-[230px]">
+                    {description}
                   </p>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section
-        id="store-how-it-works"
-        className="mx-3 rounded-3xl border border-theme-border/60 bg-theme-surface px-4 py-7 sm:mx-5 sm:px-6 sm:py-9 lg:mx-6 lg:px-8"
-      >
-        <div className="mx-auto max-w-[1360px]">
-          <SectionLabel>Simple Onboarding</SectionLabel>
-          <h2 className="mt-3 text-[28px] font-bold tracking-tight text-theme-ink sm:text-[34px]">
-            How It Works
-          </h2>
-          <p className="mt-1.5 text-sm font-medium text-theme-ink-muted sm:text-base">
-            Get your store live on EatProtein in just a few easy steps.
-          </p>
+      {/* ================== SUPPORT AND REQUIREMENTS ================== */}
+      <section id="store-requirements" className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-5 rounded-3xl border border-theme-sparkle-border/70 bg-gradient-to-r from-theme-sparkle-soft via-white to-theme-sparkle-soft p-5 sm:p-7 lg:grid-cols-[1fr_0.8fr_1fr] lg:gap-6">
+          <article className="h-full rounded-2xl border border-theme-border/60 bg-white p-5 shadow-sm sm:p-6">
+            <Eyebrow>What You Get</Eyebrow>
+            <h2 className="mt-1.5 text-[22px] font-extrabold leading-tight tracking-tight text-theme-ink sm:text-[26px]">
+              Our Support to Grow Your Store
+            </h2>
+            <ul className="mt-4 space-y-2.5">
+              {supportItems.map((item) => (
+                <CheckItem key={item}>{item}</CheckItem>
+              ))}
+            </ul>
+          </article>
 
-          <div className="mt-7 grid gap-7 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-            {onboardingSteps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <article key={step.title} className="relative flex gap-3 sm:flex-col sm:items-start">
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-theme-border/60 bg-white text-theme-primary shadow-sm sm:h-14 sm:w-14">
-                    <Icon size={24} />
-                  </span>
-                  <div>
-                    <h3 className="text-base font-bold text-theme-ink sm:mt-3 sm:text-lg">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs font-medium leading-5 text-theme-ink-muted sm:text-sm sm:leading-6">
-                      {step.description}
-                    </p>
-                  </div>
-                  {index < onboardingSteps.length - 1 && (
-                    <ArrowRight
-                      size={21}
-                      className="absolute -right-1 top-4 hidden text-theme-ink-muted/60 lg:block"
-                    />
-                  )}
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* SUPPORT AND REQUIREMENTS */}
-      <section id="store-requirements" className="px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <div className="mx-auto grid max-w-[1400px] items-center gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
-          <div className="relative order-first flex min-h-[380px] items-end justify-center overflow-hidden pt-6 sm:min-h-[460px] lg:order-none lg:min-h-[600px]">
-            <div className="absolute left-1/2 top-1/2 h-[75%] w-[75%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-theme-primary/20 blur-3xl" />
+          <div className="relative order-first flex items-end justify-center lg:order-none">
+            <div className="absolute left-1/2 top-1/2 h-[70%] w-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-theme-primary/15 blur-3xl" />
             <img
               src="/assets/eatprotein-app.webp"
               alt="EatProtein mobile application showing food categories"
               loading="lazy"
-              className="relative h-auto max-h-[440px] w-full object-contain object-bottom drop-shadow-2xl sm:max-h-[540px] lg:max-h-[550px]"
+              className="relative h-auto max-h-[380px] w-full object-contain drop-shadow-xl sm:max-h-[440px]"
             />
           </div>
 
-          <article className="rounded-2xl border border-theme-border/60 bg-white p-5 shadow-sm sm:p-6 lg:order-first">
-            <SectionLabel>What You Get</SectionLabel>
-            <h2 className="mt-3 text-xl font-bold tracking-tight text-theme-ink sm:text-2xl">
-              Our Support to Grow Your Store
-            </h2>
-            <ul className="mt-4 space-y-2.5">
-              {supportItems.map((item) => <CheckItem key={item}>{item}</CheckItem>)}
-            </ul>
-          </article>
-
-          <article className="rounded-2xl border border-theme-border/60 bg-white p-5 shadow-sm sm:p-6">
-            <SectionLabel>Who Can Join</SectionLabel>
-            <h2 className="mt-3 text-xl font-bold tracking-tight text-theme-ink sm:text-2xl">
+          <article className="h-full rounded-2xl border border-theme-border/60 bg-white p-5 shadow-sm sm:p-6">
+            <Eyebrow>Who Can Join</Eyebrow>
+            <h2 className="mt-1.5 text-[22px] font-extrabold leading-tight tracking-tight text-theme-ink sm:text-[26px]">
               Store Partner Requirements
             </h2>
-            <ul className="mt-4 space-y-2.5">
-              {requirements.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <li key={item.text} className="flex items-start gap-2.5 text-sm font-medium leading-6 text-theme-ink-muted">
-                    <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-theme-surface text-theme-primary">
-                      <Icon size={16} />
-                    </span>
-                    <span>{item.text}</span>
-                  </li>
-                );
-              })}
+            <ul className="mt-4 space-y-3">
+              {requirements.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-start gap-3 text-sm font-medium leading-6 text-theme-ink-muted sm:text-[15px]">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-theme-sparkle-soft text-theme-primary">
+                    <Icon size={18} />
+                  </span>
+                  <span className="pt-1">{text}</span>
+                </li>
+              ))}
             </ul>
           </article>
         </div>
       </section>
 
-      {/* COMMUNITY BANNER */}
-      <section id="store-community" className="relative isolate overflow-hidden bg-theme-footer">
-        <img
-          src="/assets/store-partner-community.webp"
-          alt="Healthy food store and local store partner community"
-          loading="lazy"
-          className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-theme-primary-deep/95 via-theme-primary-deep/60 to-transparent lg:bg-gradient-to-r lg:from-theme-primary-deep/90 lg:via-theme-primary-deep/55 lg:to-transparent" />
+      {/* ====================== COMMUNITY BANNER ====================== */}
+      <section id="store-community" className="px-4 pb-8 sm:px-6 sm:pb-10 lg:px-8">
+        <div className="relative isolate mx-auto max-w-7xl overflow-hidden rounded-3xl bg-theme-primary-deep shadow-soft">
+          <img
+            src="/assets/store-partner-community.webp"
+            alt="Healthy food store and local store partner community"
+            loading="lazy"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-right"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-t from-theme-primary-deep via-theme-primary-deep/80 to-theme-primary-deep/30 lg:bg-gradient-to-r lg:from-theme-primary-deep lg:via-theme-primary-dark/85 lg:to-transparent" />
 
-        <div className="mx-auto flex min-h-[520px] max-w-[1400px] flex-col justify-end gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:min-h-[480px] lg:justify-between lg:px-10 lg:py-12">
-          <div className="max-w-xl lg:my-auto">
-            <div className="inline-block rounded-full bg-white/95 px-3 py-1">
-              <SectionLabel>Together for a Healthier Tomorrow</SectionLabel>
+          <div className="flex min-h-[420px] flex-col justify-end px-5 py-7 text-white sm:px-8 sm:py-9 lg:min-h-[400px] lg:justify-center lg:px-10 lg:py-10">
+            <div className="max-w-xl">
+              <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                Together for a Healthier Tomorrow
+              </span>
+              <h2 className="mt-3 text-[26px] font-extrabold leading-tight tracking-tight sm:text-[34px]">
+                Grow Your Business.
+                <span className="block text-theme-accent-gold">Support a Healthier Community.</span>
+              </h2>
+              <p className="mt-2 max-w-md text-base font-medium leading-7 text-white/85 sm:text-lg">
+                Join EatProtein as a store partner and help make high-protein,
+                nutritious foods easily accessible to everyone.
+              </p>
+              <button
+                type="button"
+                onClick={goToRegistration}
+                className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-theme-accent px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-theme-accent/25 transition hover:-translate-y-0.5 hover:bg-theme-accent-hover sm:text-base"
+              >
+                Register Your Store
+                <ArrowRight size={18} />
+              </button>
             </div>
-            <h2 className="mt-3 text-[28px] font-bold leading-tight tracking-tight text-white sm:text-[36px] lg:text-[42px]">
-              Grow Your Business.
-              <span className="block text-theme-sparkle">Support a Healthier Community.</span>
-            </h2>
-            <p className="mt-3 max-w-md text-base font-medium leading-7 text-white/90">
-              Join EatProtein as a store partner and help make high-protein,
-              nutritious foods easily accessible to everyone.
-            </p>
-            <button
-              type="button"
-              onClick={scrollToRegistration}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-theme-accent px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition hover:bg-theme-accent-hover sm:text-base"
-            >
-              Register Your Store <ArrowRight size={17} />
-            </button>
-          </div>
-
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {communityBenefits.map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.text} className="flex items-center gap-3 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-md ring-1 ring-white/60 backdrop-blur-sm">
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${item.color}`}>
-                    <Icon size={19} />
-                  </span>
-                  <p className="text-xs font-bold text-theme-ink sm:text-sm">{item.text}</p>
-                </div>
-              );
-            })}
           </div>
         </div>
       </section>
 
+      {/* ======================== BOTTOM STRIP ======================== */}
+      <section className="bg-gradient-to-r from-theme-primary-deep via-theme-primary-dark to-theme-primary">
+        <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-x-4 gap-y-5 px-4 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
+          {communityBenefits.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex items-center gap-3 text-sm font-bold text-white sm:text-[15px] lg:justify-center">
+              <Icon size={30} strokeWidth={1.8} className="shrink-0 text-white/90" />
+              {text}
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   );
 }

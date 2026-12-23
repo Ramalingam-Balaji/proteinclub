@@ -1173,7 +1173,7 @@ export default function CommunityDetails() {
               <h2>Community Rules</h2>
             </div>
             <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-gray-700">
-              {communityRules.map((rule) => (
+              {(community.rules?.length ? community.rules : communityRules).map((rule) => (
                 <li key={rule} className="flex items-start gap-2">
                   <CheckCircle2 size={15} className="mt-0.5 shrink-0 text-protein-green" />
                   <span>{rule}</span>

@@ -108,7 +108,7 @@ export default function FamilyKitPopup({
           </button>
           <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-semibold text-white/75">
             <span className="inline-flex items-center gap-1"><ShieldCheck size={14} className="text-theme-sparkle" />Secure checkout</span>
-            <span className="inline-flex items-center gap-1"><CreditCard size={14} className="text-theme-sparkle" />UPI, cards, net banking, COD</span>
+            <span className="inline-flex items-center gap-1"><CreditCard size={14} className="text-theme-sparkle" />UPI, cards, net banking · Razorpay</span>
             <span className="inline-flex items-center gap-1"><Truck size={14} className="text-theme-sparkle" />Delivered in 3–5 days</span>
           </div>
         </div>

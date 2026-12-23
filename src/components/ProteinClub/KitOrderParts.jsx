@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Banknote, Building2, CheckCircle2, CircleDot, CreditCard, Loader2, Lock, Smartphone, Wallet, X, XCircle } from "lucide-react";
 import { ORDER_STEPS, PAYMENT_METHODS } from "../../services/kitOrderService";
+import { openRazorpayCheckout } from "../../services/razorpay";
 
-export const paymentIcon = { upi: Smartphone, card: CreditCard, netbanking: Building2, wallet: Wallet, cod: Banknote };
+export const paymentIcon = { razorpay: CreditCard, upi: Smartphone, card: CreditCard, netbanking: Building2, wallet: Wallet, cod: Banknote };
 
 export const money = (currency, n) => `${currency}${Number(n).toLocaleString("en-IN")}`;
 
@@ -108,66 +109,133 @@ export function OrderTimeline({ order, compact = false }) {
 }
 
 /**
- * Stand-in for the payment gateway's checkout window (for example Razorpay
- * Checkout). The real gateway collects card / UPI / bank details on its own
- * page; this website never sees them. Replace with the gateway SDK call.
+ * Test stand-in for Razorpay Checkout, shown while no Razorpay key is set
+ * (see services/razorpay.js). It looks like Razorpay's window: the customer
+ * picks UPI, card, net banking or wallet here, not on the website.
  */
-export function DemoPaymentModal({ open, amount, currency, method, orderNumber, onSuccess, onDismiss }) {
-  const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!open) setBusy(false);
-  }, [open]);
-  if (!open) return null;
-  const Icon = paymentIcon[method] || CreditCard;
-  const label = PAYMENT_METHODS.find((m) => m.id === method)?.label;
+const DEMO_OPTIONS = [
+  { id: "upi", label: "UPI", hint: "Google Pay, PhonePe, Paytm & more", icon: Smartphone },
+  { id: "card", label: "Cards", hint: "Visa, Mastercard, RuPay", icon: CreditCard },
+  { id: "netbanking", label: "Netbanking", hint: "All Indian banks", icon: Building2 },
+  { id: "wallet", label: "Wallet", hint: "Amazon Pay, Mobikwik & more", icon: Wallet },
+];
 
+export function DemoPaymentModal({ open, order, onSuccess, onDismiss }) {
+  const [busy, setBusy] = useState(false);
+  const [option, setOption] = useState("upi");
+  useEffect(() => {
+    if (!open) {
+      setBusy(false);
+      setOption("upi");
+    }
+  }, [open]);
+  if (!open || !order) return null;
+
+  const amount = money(order.currency, order.pricing.total);
   const pay = () => {
     setBusy(true);
-    window.setTimeout(() => onSuccess(), 1400);
+    window.setTimeout(() => onSuccess({ paymentId: `pay_demo_${Math.random().toString(36).slice(2, 12)}` }), 1400);
   };
 
   return (
-    <div className="fixed inset-0 z-[100002] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Payment">
-      <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-protein-dark px-5 py-4 text-white">
+    <div className="fixed inset-0 z-[100002] flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-label="Razorpay payment">
+      <div className="flex w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl sm:flex-row">
+        {/* Merchant + price panel, like Razorpay's left side */}
+        <div className="flex flex-col justify-between bg-protein-dark p-5 text-white sm:w-[42%]">
           <div>
-            <p className="text-xs text-white/70">Paying EatProtein</p>
-            <p className="text-2xl font-extrabold">{money(currency, amount)}</p>
-            <p className="text-xs text-white/70">Order {orderNumber}</p>
-          </div>
-          {!busy && (
-            <button type="button" onClick={onDismiss} aria-label="Close payment" className="grid h-8 w-8 place-items-center rounded-full bg-white/15 hover:bg-white/25">
-              <X size={16} />
-            </button>
-          )}
-        </div>
-        <div className="p-5">
-          <div className="flex items-center gap-3 rounded-xl border border-protein-border p-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-protein-soft text-protein-green"><Icon size={20} /></span>
-            <div>
-              <p className="text-sm font-bold text-protein-dark">{label}</p>
-              <p className="text-xs text-protein-muted">You would finish this step in your {method === "upi" ? "UPI app" : method === "netbanking" ? "bank's page" : "gateway window"}.</p>
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-white text-lg font-extrabold text-protein-green">E</span>
+              <span className="text-lg font-extrabold">EatProtein</span>
             </div>
+            <div className="mt-5 rounded-xl bg-white/10 p-4">
+              <p className="text-xs text-white/70">Price summary</p>
+              <p className="mt-1 text-2xl font-extrabold">{amount}</p>
+              <p className="mt-1 text-xs text-white/70">Order {order.number} · {order.pricing.quantity} family kit{order.pricing.quantity > 1 ? "s" : ""}</p>
+            </div>
+            {(order.contact.phone || order.contact.email) && (
+              <div className="mt-3 rounded-xl bg-white/10 p-3 text-xs text-white/80">
+                Using as <span className="block truncate font-semibold text-white">{order.contact.email || `+91 ${order.contact.phone}`}</span>
+              </div>
+            )}
           </div>
-          <p className="mt-3 rounded-xl bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
-            Demo payment: no money moves. The live site opens the payment gateway here.
+          <p className="mt-5 flex items-center gap-1.5 text-xs text-white/60"><Lock size={12} /> Secured by Razorpay</p>
+        </div>
+
+        {/* Payment options */}
+        <div className="flex-1 p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <p className="text-base font-extrabold text-protein-dark">Payment options</p>
+            {!busy && (
+              <button type="button" onClick={onDismiss} aria-label="Close payment" className="grid h-8 w-8 place-items-center rounded-full text-protein-muted hover:bg-protein-surface">
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          <div className="space-y-2">
+            {DEMO_OPTIONS.map(({ id, label, hint, icon: Icon }) => (
+              <label key={id} className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition ${option === id ? "border-protein-green bg-protein-soft/60" : "border-protein-border hover:border-protein-green/50"}`}>
+                <input type="radio" name="demo-pay" className="h-4 w-4 accent-[#006B63]" checked={option === id} disabled={busy} onChange={() => setOption(id)} />
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-protein-soft text-protein-green"><Icon size={18} /></span>
+                <span><span className="block text-sm font-bold text-protein-dark">{label}</span><span className="block text-xs text-protein-muted">{hint}</span></span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-3 rounded-xl bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-800">
+            Test mode: no money moves. Razorpay's real window opens here once the Razorpay key is added.
           </p>
           <button
             type="button"
             onClick={pay}
             disabled={busy}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-theme-accent py-3 text-base font-extrabold text-white transition hover:bg-theme-accent-hover disabled:opacity-70"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-protein-dark py-3 text-base font-extrabold text-white transition hover:bg-protein-green disabled:opacity-70"
           >
             {busy ? <Loader2 size={18} className="animate-spin" /> : <Lock size={16} />}
-            {busy ? "Processing payment…" : `Pay ${money(currency, amount)}`}
+            {busy ? "Processing payment…" : `Pay ${amount}`}
           </button>
-          {!busy && (
-            <button type="button" onClick={onDismiss} className="mt-2 w-full py-2 text-sm font-semibold text-protein-muted hover:text-protein-dark">
-              Cancel payment
-            </button>
-          )}
         </div>
       </div>
     </div>
   );
+}
+
+/**
+ * Opens Razorpay for an order (or the test window when no key is set).
+ * Usage: const { pay, paymentModal } = useKitPayment({ onPaid, onDismiss });
+ * call pay(order), and render {paymentModal}.
+ * onPaid(order, { paymentId, razorpayOrderId, signature }); onDismiss(order).
+ */
+export function useKitPayment({ onPaid, onDismiss, onError }) {
+  const [demoOrder, setDemoOrder] = useState(null);
+
+  const pay = async (order) => {
+    try {
+      const mode = await openRazorpayCheckout({
+        order,
+        onSuccess: (payment) => onPaid(order, payment),
+        onDismiss: () => onDismiss?.(order),
+      });
+      if (mode === "demo") setDemoOrder(order);
+    } catch (err) {
+      onError?.(err);
+    }
+  };
+
+  const paymentModal = (
+    <DemoPaymentModal
+      open={Boolean(demoOrder)}
+      order={demoOrder}
+      onSuccess={(payment) => {
+        const order = demoOrder;
+        setDemoOrder(null);
+        onPaid(order, payment);
+      }}
+      onDismiss={() => {
+        const order = demoOrder;
+        setDemoOrder(null);
+        onDismiss?.(order);
+      }}
+    />
+  );
+
+  return { pay, paymentModal };
 }

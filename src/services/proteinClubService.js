@@ -17,6 +17,13 @@ import {
 } from "../pages/ProteinClub/data/communities";
 import { communityPosts as seedPostsBySlug } from "../pages/ProteinClub/data/communityPosts";
 import {
+  applyCommunityContent,
+  fetchPublishedContent,
+  leaderChallenges,
+  leaderEvents,
+  leaderPostsFor,
+} from "./communityContentApi";
+import {
   clone,
   makeId,
   readStore,
@@ -197,9 +204,10 @@ function withCommunityCounts(state, community) {
 export async function fetchCommunities() {
   await wait();
   const state = readStore();
+  const published = await fetchPublishedContent();
   return seedCommunities
     .filter((c) => c.status !== "paused")
-    .map((c) => withCommunityCounts(state, c))
+    .map((c) => applyCommunityContent(withCommunityCounts(state, c), published))
     .sort((a, b) => (b.membersCount || 0) - (a.membersCount || 0));
 }
 
@@ -208,7 +216,10 @@ export async function fetchCommunityBySlug(slug) {
   await wait();
   const state = readStore();
   const found = seedCommunities.find((c) => c.slug === slug || c.id === slug);
-  return found ? withCommunityCounts(state, found) : null;
+  if (!found) return null;
+  // Approved leader changes (details, rules, challenges) from the Community API.
+  const published = await fetchPublishedContent();
+  return applyCommunityContent(withCommunityCounts(state, found), published);
 }
 
 /** API: ids of the communities a member has joined. */
@@ -293,7 +304,11 @@ export async function fetchPostsByCommunity(communityId, slug) {
   const seedPosts = (seedPostsBySlug[slug] || []).filter(
     (p) => !state.removedPostIds.includes(p.id)
   );
-  return [...memberPosts, ...seedPosts].sort(
+  // Leader posts approved by the admin (Community API).
+  const leaderPosts = leaderPostsFor(await fetchPublishedContent(), slug || communityId).filter(
+    (p) => !state.removedPostIds.includes(p.id)
+  );
+  return [...leaderPosts, ...memberPosts, ...seedPosts].sort(
     (a, b) => Number(Boolean(b.isPinned)) - Number(Boolean(a.isPinned))
   );
 }
@@ -488,7 +503,8 @@ export async function adminDeletePost(postId) {
 export async function fetchChallenges() {
   await wait();
   const state = readStore();
-  return defaultChallenges
+  const published = await fetchPublishedContent();
+  return [...defaultChallenges, ...leaderChallenges(published)]
     .filter((c) => c.status === "active")
     .map((c) => ({
       ...c,
@@ -688,7 +704,8 @@ export async function fetchUserRedemptions(uid) {
 export async function fetchEvents() {
   await wait();
   const state = readStore();
-  return defaultEvents
+  const published = await fetchPublishedContent();
+  return [...defaultEvents, ...leaderEvents(published, seedCommunities)]
     .filter((e) => e.status === "upcoming")
     .map((e) => ({ ...e, rsvpCount: state.eventCounts[e.id] ?? e.rsvpCount }));
 }
